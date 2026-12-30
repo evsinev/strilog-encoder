@@ -15,6 +15,7 @@ import java.util.Map;
 import static java.nio.charset.StandardCharsets.UTF_8;
 import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
 
 public class LogEventEncoderTest {
 
@@ -165,6 +166,28 @@ public class LogEventEncoderTest {
         LogEvent event = new LogEvent().setTemplate("cut \uD83D");
         encoder.toBytesArray(event);
         assertEquals("cut \uD83D", event.getTemplate());
+    }
+
+    /**
+     * Logback creates a new encoder every time it reloads logback.xml.
+     */
+    @Test
+    public void does_not_keep_old_encoders_in_memory() {
+        LogEvent event = new LogEvent().setTemplate("message");
+        encoder.toBytesArray(event);
+        long before = usedMemory();
+
+        for (int i = 0; i < 10_000; i++) {
+            new LogEventEncoder(null, null).toBytesArray(event);
+        }
+
+        long grownMb = (usedMemory() - before) / 1024 / 1024;
+        assertTrue("Memory has grown by " + grownMb + " MB", grownMb < 30); // it was about 100 MB
+    }
+
+    private static long usedMemory() {
+        System.gc();
+        return Runtime.getRuntime().totalMemory() - Runtime.getRuntime().freeMemory();
     }
 
     private String encode(LogEvent event) {
