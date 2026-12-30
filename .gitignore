@@ -13,3 +13,4 @@ gen-external-apklibs/
 .vertx
 .DS_Store
 */dependency-reduced-pom.xml
+.cifuzz-corpus/

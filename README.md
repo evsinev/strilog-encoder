@@ -69,3 +69,19 @@ Older applications can use previous releases:
 </appender>
 
 ```
+
+## Fuzz testing
+
+The `strilog-json-fuzz` module feeds random events to the encoder with [Jazzer](https://github.com/CodeIntelligenceTesting/jazzer)
+and checks with another JSON parser that every event is one line of valid JSON with the same values.
+The module is not published.
+
+A normal build only runs saved inputs and an empty one. To search for new problems, run one test class at a time:
+
+```shell
+JAZZER_FUZZ=1 JAZZER_MAX_DURATION=10m ./mvnw test -pl strilog-json-fuzz -am \
+    -Dtest=JsonLayoutFuzzTest -Dsurefire.failIfNoSpecifiedTests=false -Djacoco.skip=true
+```
+
+The other test class is `LogEventEncoderFuzzTest`. An input that breaks a test is saved to
+`strilog-json-fuzz/src/test/resources`. Commit it together with the fix, then every build checks it.

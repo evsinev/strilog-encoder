@@ -10,6 +10,7 @@
         <module>strilog-json-core</module>
         <module>strilog-json-encoder</module>
         <module>strilog-json-encoder-shaded</module>
+        <module>strilog-json-fuzz</module>
     </modules>
 
     <properties>
