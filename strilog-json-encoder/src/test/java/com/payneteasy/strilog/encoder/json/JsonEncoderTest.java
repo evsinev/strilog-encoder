@@ -2,6 +2,7 @@ package com.payneteasy.strilog.encoder.json;
 
 import ch.qos.logback.classic.LoggerContext;
 import ch.qos.logback.classic.joran.JoranConfigurator;
+import ch.qos.logback.classic.util.LogbackMDCAdapter;
 import ch.qos.logback.core.FileAppender;
 import ch.qos.logback.core.PropertyDefinerBase;
 import com.dslplatform.json.DslJson;
@@ -44,6 +45,8 @@ public class JsonEncoderTest {
     @Before
     public void setUp() throws IOException {
         context = new LoggerContext();
+        // done by LoggerFactory for the default context
+        context.setMDCAdapter(new LogbackMDCAdapter());
         logFile = new File(folder.getRoot(), "json.log");
     }
 

@@ -8,6 +8,20 @@ Outputs log events to json format (https://ndjson.org)
 * high performance
 * zero allocation while creating json
 
+## Requirements
+
+Java 21 or later. Releases up to 1.0-8 work on Java 8.
+
+Logback and SLF4J are not bundled, the application provides them.
+
+| Artifact                         | SLF4J | Logback                                              |
+|----------------------------------|-------|------------------------------------------------------|
+| `strilog-json-encoder-shaded`    | 2.0.x | built with 1.6.10, checked with 1.3.16 and 1.5.38    |
+| `strilog-json-encoder-shaded-1`  | 1.7.x | built with 1.2.13                                    |
+
+Use Logback 1.6.5 or later when possible. Logback 1.2.x is end-of-life and has known vulnerabilities
+without a fix, so `strilog-json-encoder-shaded-1` is only for applications that cannot move to SLF4J 2.
+
 ## Include to pom.xml
 
 ```xml

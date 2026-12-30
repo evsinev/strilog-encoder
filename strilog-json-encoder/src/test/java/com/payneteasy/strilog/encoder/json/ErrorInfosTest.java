@@ -52,6 +52,7 @@ public class ErrorInfosTest {
         assertEquals("java.lang.Exception", info.getExceptionType());
         assertNull(info.getExceptionMessage());
         assertNull(info.getExceptionLine());
-        assertTrue(info.getStackTrace(), info.getStackTrace().startsWith("java.lang.Exception: null"));
+        // the text is produced by logback: 1.6 writes "java.lang.Exception", 1.3 wrote "java.lang.Exception: null"
+        assertTrue(info.getStackTrace(), info.getStackTrace().startsWith("java.lang.Exception"));
     }
 }

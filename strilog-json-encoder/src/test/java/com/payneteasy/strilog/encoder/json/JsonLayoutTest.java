@@ -3,9 +3,11 @@ package com.payneteasy.strilog.encoder.json;
 import ch.qos.logback.classic.Level;
 import ch.qos.logback.classic.LoggerContext;
 import ch.qos.logback.classic.spi.LoggingEvent;
+import ch.qos.logback.classic.util.LogbackMDCAdapter;
 import com.dslplatform.json.DslJson;
 import com.payneteasy.strilog.encoder.core.CycleGenerator;
 import com.payneteasy.strilog.encoder.core.LogEvents;
+import org.junit.Before;
 import org.junit.Test;
 import org.slf4j.event.KeyValuePair;
 
@@ -28,6 +30,12 @@ public class JsonLayoutTest {
 
     private final JsonLayout layout = new JsonLayout(
             null, null, "app", "app-1", "1.0-1", "host", new CycleGenerator());
+
+    @Before
+    public void setUp() {
+        // done by LoggerFactory for the default context
+        context.setMDCAdapter(new LogbackMDCAdapter());
+    }
 
     @Test
     public void writes_complete_event() {
