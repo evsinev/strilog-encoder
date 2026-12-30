@@ -35,7 +35,7 @@ Older applications can use previous releases:
 <dependency>
     <groupId>com.payneteasy.strilog-encoder</groupId>
     <artifactId>strilog-json-encoder-shaded</artifactId>
-    <version>2.0-2</version>
+    <version>2.0-3</version>
 </dependency>
 ```
 
