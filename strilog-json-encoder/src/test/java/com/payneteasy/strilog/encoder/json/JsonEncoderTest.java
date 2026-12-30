@@ -6,11 +6,10 @@ import ch.qos.logback.classic.util.LogbackMDCAdapter;
 import ch.qos.logback.core.FileAppender;
 import ch.qos.logback.core.PropertyDefinerBase;
 import com.dslplatform.json.DslJson;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.rules.TemporaryFolder;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import org.slf4j.Logger;
 
 import java.io.ByteArrayInputStream;
@@ -26,31 +25,31 @@ import java.util.Set;
 
 import static com.payneteasy.strilog.encoder.core.Hostnames.getHostname;
 import static java.nio.charset.StandardCharsets.UTF_8;
-import static org.junit.Assert.assertArrayEquals;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Checks encoders the way applications use them: configured from logback.xml and attached to an appender.
  */
 public class JsonEncoderTest {
 
-    @Rule
-    public final TemporaryFolder folder = new TemporaryFolder();
+    @TempDir
+    File folder;
 
     private LoggerContext context;
     private File          logFile;
 
-    @Before
+    @BeforeEach
     public void setUp() throws IOException {
         context = new LoggerContext();
         // done by LoggerFactory for the default context
         context.setMDCAdapter(new LogbackMDCAdapter());
-        logFile = new File(folder.getRoot(), "json.log");
+        logFile = new File(folder, "json.log");
     }
 
-    @After
+    @AfterEach
     public void tearDown() {
         context.stop();
     }
@@ -101,7 +100,7 @@ public class JsonEncoderTest {
         context.stop();
 
         String text = new String(Files.readAllBytes(logFile.toPath()), UTF_8);
-        assertTrue(text, text.matches("\u0002 \\{[^\n]*\\}\n\u0003\u0002 \\{[^\n]*\\}\n\u0003"));
+        assertTrue(text.matches("\u0002 \\{[^\n]*\\}\n\u0003\u0002 \\{[^\n]*\\}\n\u0003"), text);
 
         String[] events = text.split("\u0003");
         Map<String, Object> first = parse(events[0].substring(2));

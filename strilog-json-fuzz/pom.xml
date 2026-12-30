@@ -1,0 +1,71 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <packaging>jar</packaging>
+
+    <!-- Fuzz tests only, this module is never published -->
+    <groupId>com.payneteasy.strilog-encoder</groupId>
+    <artifactId>strilog-json-fuzz</artifactId>
+
+    <parent>
+        <groupId>com.payneteasy</groupId>
+        <artifactId>strilog-encoder</artifactId>
+        <version>1.0-SNAPSHOT</version>
+    </parent>
+
+    <properties>
+        <maven.deploy.skip>true</maven.deploy.skip>
+        <slf4j.version>   2.0.20 </slf4j.version>
+        <logback.version> 1.6.10 </logback.version>
+    </properties>
+
+    <dependencies>
+
+        <dependency>
+            <groupId>com.payneteasy.strilog-encoder</groupId>
+            <artifactId>strilog-json-core</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>com.payneteasy.strilog-encoder</groupId>
+            <artifactId>strilog-json-encoder</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>ch.qos.logback</groupId>
+            <artifactId>logback-classic</artifactId>
+            <scope>test</scope>
+            <version>${logback.version}</version>
+        </dependency>
+
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-api</artifactId>
+            <scope>test</scope>
+            <version>${slf4j.version}</version>
+        </dependency>
+
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+        <dependency>
+            <groupId>com.code-intelligence</groupId>
+            <artifactId>jazzer-junit</artifactId>
+            <version>0.30.0</version>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- independent JSON parser, checks what dsl-json has written -->
+        <dependency>
+            <groupId>com.fasterxml.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
+            <version>2.23.1</version>
+            <scope>test</scope>
+        </dependency>
+
+    </dependencies>
+
+</project>

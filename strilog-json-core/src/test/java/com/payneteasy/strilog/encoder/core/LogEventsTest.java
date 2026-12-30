@@ -1,6 +1,6 @@
 package com.payneteasy.strilog.encoder.core;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import java.time.Instant;
 import java.time.OffsetDateTime;
@@ -9,10 +9,10 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.Map;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertSame;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class LogEventsTest {
 
@@ -68,7 +68,7 @@ public class LogEventsTest {
 
         String text = LogEvents.formatDate(instant);
 
-        assertTrue(text, text.matches("\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2}\\.007 [+-]\\d{4}"));
+        assertTrue(text.matches("\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2}\\.007 [+-]\\d{4}"), text);
         // the formatted text must denote exactly the same instant in any system time zone
         OffsetDateTime parsed = OffsetDateTime.parse(text, DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSS Z"));
         assertEquals(instant, parsed.toInstant());

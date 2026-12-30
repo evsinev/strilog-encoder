@@ -2,12 +2,12 @@ package com.payneteasy.strilog.encoder.json;
 
 import ch.qos.logback.classic.spi.ThrowableProxy;
 import com.payneteasy.strilog.encoder.core.ErrorInfo;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertSame;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class ErrorInfosTest {
 
@@ -37,9 +37,9 @@ public class ErrorInfosTest {
         assertEquals("at com.example.Service.run(Service.java:10)", info.getExceptionLine());
 
         String stackTrace = info.getStackTrace();
-        assertTrue(stackTrace, stackTrace.startsWith("java.lang.IllegalStateException: outer"));
-        assertTrue(stackTrace, stackTrace.contains("\tat com.example.Main.main(Main.java:20)"));
-        assertTrue(stackTrace, stackTrace.contains("Caused by: java.lang.IllegalArgumentException: inner"));
+        assertTrue(stackTrace.startsWith("java.lang.IllegalStateException: outer"), stackTrace);
+        assertTrue(stackTrace.contains("\tat com.example.Main.main(Main.java:20)"), stackTrace);
+        assertTrue(stackTrace.contains("Caused by: java.lang.IllegalArgumentException: inner"), stackTrace);
     }
 
     @Test
@@ -53,6 +53,6 @@ public class ErrorInfosTest {
         assertNull(info.getExceptionMessage());
         assertNull(info.getExceptionLine());
         // the text is produced by logback: 1.6 writes "java.lang.Exception", 1.3 wrote "java.lang.Exception: null"
-        assertTrue(info.getStackTrace(), info.getStackTrace().startsWith("java.lang.Exception"));
+        assertTrue(info.getStackTrace().startsWith("java.lang.Exception"), info.getStackTrace());
     }
 }

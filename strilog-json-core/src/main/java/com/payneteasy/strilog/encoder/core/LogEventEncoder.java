@@ -8,7 +8,10 @@ import java.io.IOException;
 
 public class LogEventEncoder {
 
-    private final DslJson<LogEvent> dslJson = new DslJson<>();
+    // One thread-safe instance for all encoders: every thread that has used an instance keeps it in memory forever.
+    // The class loader of the library is used, because the loader of the current thread may belong to an application.
+    private static final DslJson<LogEvent> DSL_JSON = new DslJson<>(
+            new DslJson.Settings<LogEvent>().includeServiceLoader(LogEventEncoder.class.getClassLoader()));
 
     private final byte[] stx;
     private final byte[] etx;
@@ -34,7 +37,7 @@ public class LogEventEncoder {
                 out.write(stx);
             }
 
-            dslJson.serialize(log, out);
+            DSL_JSON.serialize(log, out);
 
             out.write('\n');
 
