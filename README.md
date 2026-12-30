@@ -1,6 +1,6 @@
 ## Overview
 
-Outputs log events to json format (https://ndjson.org)
+Outputs log events in [JSON Lines](https://jsonlines.org) format (also known as NDJSON): one JSON object per line
 
 ## Features
 
