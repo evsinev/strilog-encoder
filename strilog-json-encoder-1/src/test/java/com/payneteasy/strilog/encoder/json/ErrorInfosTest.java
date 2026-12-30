@@ -1,0 +1,57 @@
+package com.payneteasy.strilog.encoder.json;
+
+import ch.qos.logback.classic.spi.ThrowableProxy;
+import com.payneteasy.strilog.encoder.core.ErrorInfo;
+import org.junit.Test;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertSame;
+import static org.junit.Assert.assertTrue;
+
+public class ErrorInfosTest {
+
+    @Test
+    public void returns_empty_without_throwable() {
+        ErrorInfo info = ErrorInfos.createErrorInfo(null);
+
+        assertSame(ErrorInfo.EMPTY, info);
+        assertNull(info.getStackTrace());
+        assertNull(info.getExceptionLine());
+        assertNull(info.getExceptionMessage());
+        assertNull(info.getExceptionType());
+    }
+
+    @Test
+    public void describes_throwable_with_cause() {
+        Exception exception = new IllegalStateException("outer", new IllegalArgumentException("inner"));
+        exception.setStackTrace(new StackTraceElement[]{
+                new StackTraceElement("com.example.Service", "run", "Service.java", 10)
+                , new StackTraceElement("com.example.Main", "main", "Main.java", 20)
+        });
+
+        ErrorInfo info = ErrorInfos.createErrorInfo(new ThrowableProxy(exception));
+
+        assertEquals("java.lang.IllegalStateException", info.getExceptionType());
+        assertEquals("outer", info.getExceptionMessage());
+        assertEquals("at com.example.Service.run(Service.java:10)", info.getExceptionLine());
+
+        String stackTrace = info.getStackTrace();
+        assertTrue(stackTrace, stackTrace.startsWith("java.lang.IllegalStateException: outer"));
+        assertTrue(stackTrace, stackTrace.contains("\tat com.example.Main.main(Main.java:20)"));
+        assertTrue(stackTrace, stackTrace.contains("Caused by: java.lang.IllegalArgumentException: inner"));
+    }
+
+    @Test
+    public void supports_throwable_without_message_and_stack_trace() {
+        Exception exception = new Exception();
+        exception.setStackTrace(new StackTraceElement[0]);
+
+        ErrorInfo info = ErrorInfos.createErrorInfo(new ThrowableProxy(exception));
+
+        assertEquals("java.lang.Exception", info.getExceptionType());
+        assertNull(info.getExceptionMessage());
+        assertNull(info.getExceptionLine());
+        assertTrue(info.getStackTrace(), info.getStackTrace().startsWith("java.lang.Exception: null"));
+    }
+}

@@ -1,4 +1,4 @@
-image: payneteasy/jdk-8
+image: eclipse-temurin:21-jdk
 
 variables:
   MAVEN_OPTS: "-Dmaven.repo.local=${CI_PROJECT_DIR}/.m2/repository"
@@ -29,4 +29,4 @@ release:
   script:
     - ./mvnw versions:set -DnewVersion=${CI_COMMIT_REF_NAME}
     - ./mvnw test
-    - ./mvnw package deploy
+    - ./mvnw deploy
