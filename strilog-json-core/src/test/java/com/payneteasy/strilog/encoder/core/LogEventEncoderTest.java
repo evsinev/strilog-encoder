@@ -1,7 +1,7 @@
 package com.payneteasy.strilog.encoder.core;
 
 import com.dslplatform.json.DslJson;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
 import java.lang.reflect.Field;
@@ -13,9 +13,9 @@ import java.util.List;
 import java.util.Map;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
-import static org.junit.Assert.assertArrayEquals;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class LogEventEncoderTest {
 
@@ -182,7 +182,7 @@ public class LogEventEncoderTest {
         }
 
         long grownMb = (usedMemory() - before) / 1024 / 1024;
-        assertTrue("Memory has grown by " + grownMb + " MB", grownMb < 30); // it was about 100 MB
+        assertTrue(grownMb < 30, "Memory has grown by " + grownMb + " MB"); // it was about 100 MB
     }
 
     private static long usedMemory() {

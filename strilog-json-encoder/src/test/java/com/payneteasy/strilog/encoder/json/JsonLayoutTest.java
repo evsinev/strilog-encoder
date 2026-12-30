@@ -8,8 +8,8 @@ import ch.qos.logback.classic.util.LogbackMDCAdapter;
 import com.dslplatform.json.DslJson;
 import com.payneteasy.strilog.encoder.core.CycleGenerator;
 import com.payneteasy.strilog.encoder.core.LogEvents;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.slf4j.event.KeyValuePair;
 
 import java.io.IOException;
@@ -21,9 +21,9 @@ import java.util.HashSet;
 import java.util.Map;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class JsonLayoutTest {
 
@@ -39,7 +39,7 @@ public class JsonLayoutTest {
     private final JsonLayout layout = new JsonLayout(
             null, null, "app", "app-1", "1.0-1", "host", new CycleGenerator());
 
-    @Before
+    @BeforeEach
     public void setUp() {
         // done by LoggerFactory for the default context
         context.setMDCAdapter(new LogbackMDCAdapter());
@@ -82,7 +82,7 @@ public class JsonLayoutTest {
         assertEquals("broken", json.get("exception_message"));
         assertEquals("at com.example.Service.run(Service.java:10)", json.get("exception_line"));
         String stacktrace = (String) json.get("stacktrace");
-        assertTrue(stacktrace, stacktrace.startsWith("java.lang.IllegalStateException: broken"));
+        assertTrue(stacktrace.startsWith("java.lang.IllegalStateException: broken"), stacktrace);
     }
 
     @Test
