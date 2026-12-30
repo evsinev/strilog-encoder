@@ -2,6 +2,7 @@ package com.payneteasy.strilog.encoder.json;
 
 import ch.qos.logback.classic.Level;
 import ch.qos.logback.classic.LoggerContext;
+import ch.qos.logback.classic.spi.IThrowableProxy;
 import ch.qos.logback.classic.spi.LoggingEvent;
 import ch.qos.logback.classic.util.LogbackMDCAdapter;
 import com.dslplatform.json.DslJson;
@@ -25,6 +26,13 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 public class JsonLayoutTest {
+
+    private static final Object BROKEN = new Object() {
+        @Override
+        public String toString() {
+            throw new IllegalStateException("broken toString");
+        }
+    };
 
     private final LoggerContext context = new LoggerContext();
 
@@ -119,34 +127,74 @@ public class JsonLayoutTest {
         assertFalse(json.containsKey("kv"));
     }
 
-    /**
-     * Known limitation: a null key is written without quotes, so the line is not valid JSON.
-     */
     @Test
-    public void known_limitation_null_key_produces_invalid_json() {
+    public void writes_null_key_as_text() throws IOException {
         LoggingEvent event = event(Level.INFO, "message", null);
         event.setKeyValuePairs(Collections.singletonList(new KeyValuePair(null, "value")));
 
-        String json = new String(layout.doLayout(event), UTF_8);
-        assertTrue(json, json.contains(",\"kv\":{null:\"value\"},"));
+        assertEquals(Collections.singletonMap("null", "value"), parse(layout.doLayout(event)).get("kv"));
     }
 
-    /**
-     * Known limitation: when an argument fails in toString(), only the failure itself is logged.
-     */
     @Test
-    public void known_limitation_broken_argument_replaces_event_with_failure() throws IOException {
-        Object broken = new Object() {
+    public void writes_null_mdc_key_as_text() throws IOException {
+        Map<String, String> mdc = new HashMap<>();
+        mdc.put(null, "value");
+        mdc.put("request", "1");
+        context.getMDCAdapter().setContextMap(mdc);
+
+        Map<String, String> expected = new HashMap<>();
+        expected.put("null", "value");
+        expected.put("request", "1");
+        assertEquals(expected, parse(layout.doLayout(event(Level.INFO, "message", null))).get("mdc"));
+    }
+
+    @Test
+    public void keeps_event_when_key_value_fails() throws IOException {
+        LoggingEvent event = event(Level.INFO, "message", null);
+        event.setKeyValuePairs(Arrays.asList(new KeyValuePair("bad", BROKEN), new KeyValuePair("good", 1)));
+
+        Map<String, Object> json = parse(layout.doLayout(event));
+
+        Map<String, String> expected = new HashMap<>();
+        expected.put("bad", "[FAILED toString(): java.lang.IllegalStateException]");
+        expected.put("good", "1");
+        assertEquals("message", json.get("template"));
+        assertEquals(expected, json.get("kv"));
+    }
+
+    @Test
+    public void keeps_event_when_argument_fails() throws IOException {
+        Map<String, Object> json = parse(layout.doLayout(
+                event(Level.INFO, "Hello {} {}", new Exception("original"), BROKEN, "world")));
+
+        assertEquals("Hello {} {}", json.get("template"));
+        assertEquals(Arrays.asList("[FAILED toString(): java.lang.IllegalStateException]", "world"), json.get("args"));
+        assertEquals("original", json.get("exception_message"));
+        assertEquals("app", json.get("app_name"));
+    }
+
+    @Test
+    public void keeps_event_with_unpaired_surrogate() throws IOException {
+        Map<String, Object> json = parse(layout.doLayout(event(Level.INFO, "cut \uD83D", null)));
+
+        assertEquals("cut ?", json.get("template"));
+        assertEquals("INFO", json.get("level"));
+        assertEquals(1L, json.get("cycle"));
+    }
+
+    @Test
+    public void writes_failure_when_event_cannot_be_read() throws IOException {
+        LoggingEvent event = new LoggingEvent() {
             @Override
-            public String toString() {
-                throw new IllegalStateException("broken toString");
+            public IThrowableProxy getThrowableProxy() {
+                throw new IllegalStateException("broken event");
             }
         };
 
-        Map<String, Object> json = parse(layout.doLayout(event(Level.INFO, "Hello {}", null, broken)));
+        Map<String, Object> json = parse(layout.doLayout(event));
 
         assertEquals(new HashSet<>(Arrays.asList("epoch", "exception_message")), json.keySet());
-        assertEquals("broken toString", json.get("exception_message"));
+        assertEquals("broken event", json.get("exception_message"));
     }
 
     private LoggingEvent event(Level level, String message, Throwable throwable, Object... args) {

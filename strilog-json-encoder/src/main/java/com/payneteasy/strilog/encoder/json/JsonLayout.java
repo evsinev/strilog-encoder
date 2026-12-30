@@ -10,7 +10,6 @@ import org.slf4j.event.KeyValuePair;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 
 import static com.payneteasy.strilog.encoder.core.LogEvents.*;
 import static com.payneteasy.strilog.encoder.json.ErrorInfos.createErrorInfo;
@@ -74,7 +73,8 @@ public class JsonLayout {
 
         Map<String, String> kv = new HashMap<>();
         for (KeyValuePair pair : aPairs) {
-            kv.put(pair.key, Objects.toString(pair.value));
+            // a null key would produce invalid JSON
+            kv.put(String.valueOf(pair.key), pair.value != null ? toSafeString(pair.value) : "null");
         }
         return kv;
     }
