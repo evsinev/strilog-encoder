@@ -6,21 +6,20 @@ Outputs log events in [JSON Lines](https://jsonlines.org) format (also known as 
 
 * small footprint (only 500kb)
 * high performance
-* zero allocation while creating json
 
 ## Requirements
 
-Java 21 or later. Releases up to 1.0-8 work on Java 8.
+* Java 21 or later
+* SLF4J 2.0.x
+* Logback 1.6.5 or later. Older versions have known vulnerabilities, but the encoder also works with 1.3.16 and 1.5.38
 
 Logback and SLF4J are not bundled, the application provides them.
 
-| Artifact                         | SLF4J | Logback                                              |
-|----------------------------------|-------|------------------------------------------------------|
-| `strilog-json-encoder-shaded`    | 2.0.x | built with 1.6.10, checked with 1.3.16 and 1.5.38    |
-| `strilog-json-encoder-shaded-1`  | 1.7.x | built with 1.2.13                                    |
+Older applications can use previous releases:
 
-Use Logback 1.6.5 or later when possible. Logback 1.2.x is end-of-life and has known vulnerabilities
-without a fix, so `strilog-json-encoder-shaded-1` is only for applications that cannot move to SLF4J 2.
+* Java 8: 1.0-8
+* SLF4J 1.7 with Logback 1.2: `strilog-json-encoder-shaded-1` version 2.0-1. This artifact is no longer released,
+  because Logback 1.2 is end-of-life and has known vulnerabilities without a fix
 
 ## Include to pom.xml
 
@@ -36,7 +35,7 @@ without a fix, so `strilog-json-encoder-shaded-1` is only for applications that 
 <dependency>
     <groupId>com.payneteasy.strilog-encoder</groupId>
     <artifactId>strilog-json-encoder-shaded</artifactId>
-    <version>1.0-4</version>
+    <version>2.0-2</version>
 </dependency>
 ```
 

@@ -1,18 +1,20 @@
 package com.payneteasy.strilog.encoder.core;
 
 import com.dslplatform.json.DslJson;
-import com.dslplatform.json.SerializationException;
 import org.junit.Test;
 
 import java.io.IOException;
+import java.lang.reflect.Field;
+import java.lang.reflect.Modifier;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
 import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.fail;
 
 public class LogEventEncoderTest {
 
@@ -102,18 +104,67 @@ public class LogEventEncoderTest {
                 , wrapping.toBytesArray(new LogEvent().setLevel("INFO")));
     }
 
-    /**
-     * Known limitation: an unpaired surrogate (for example a text cut in the middle of an emoji)
-     * cannot be serialized, so the event is lost. The next event must not be affected.
-     */
     @Test
-    public void known_limitation_unpaired_surrogate_is_rejected() {
-        try {
-            encoder.toBytesArray(new LogEvent().setTemplate("cut \uD83D"));
-            fail("Expected SerializationException");
-        } catch (SerializationException expected) {
-            assertEquals("{\"template\":\"next\"}\n", encode(new LogEvent().setTemplate("next")));
+    public void replaces_unpaired_surrogates_in_every_text_field() throws Exception {
+        LogEvent broken   = new LogEvent();
+        LogEvent expected = new LogEvent();
+        for (Field field : LogEvent.class.getDeclaredFields()) {
+            if (field.isSynthetic() || Modifier.isStatic(field.getModifiers())) {
+                continue; // added by tools, for example by JaCoCo
+            }
+            field.setAccessible(true);
+            field.set(broken, sample(field, "\uD83D"));
+            field.set(expected, sample(field, "?"));
         }
+
+        assertEquals(encode(expected), encode(broken));
+    }
+
+    private static Object sample(Field field, String suffix) {
+        String text = field.getName() + " \uD83D\uDE00 " + suffix;
+        if (field.getType() == String.class) {
+            return text;
+        }
+        if (field.getType() == long.class) {
+            return 7L;
+        }
+        if (field.getType() == List.class) {
+            return Arrays.asList(text, null);
+        }
+        if (field.getType() == Map.class) {
+            Map<String, String> map = new LinkedHashMap<>();
+            map.put(text, text);
+            map.put("empty", null);
+            return map;
+        }
+        throw new IllegalStateException("Add a sample for " + field);
+    }
+
+    @Test
+    public void replaces_unpaired_surrogate_at_any_position() {
+        assertEquals("{\"template\":\"a?b\"}\n", encode(new LogEvent().setTemplate("a\uD83Db")));
+        assertEquals("{\"template\":\"a?b\"}\n", encode(new LogEvent().setTemplate("a\uDE00b")));
+        assertEquals("{\"template\":\"??\"}\n", encode(new LogEvent().setTemplate("\uDE00\uD83D")));
+    }
+
+    @Test
+    public void writes_event_once_when_unpaired_surrogate_follows_large_text() {
+        StringBuilder text = new StringBuilder();
+        for (int i = 0; i < 200_000; i++) {
+            text.append('x');
+        }
+        LogEventEncoder wrapping = new LogEventEncoder(new byte[]{0x02, 0x20}, new byte[]{0x03});
+
+        byte[] bytes = wrapping.toBytesArray(new LogEvent().setTemplate(text.toString()).setStacktrace("cut \uD83D"));
+
+        assertEquals("\u0002 {\"template\":\"" + text + "\",\"stacktrace\":\"cut ?\"}\n\u0003", new String(bytes, UTF_8));
+    }
+
+    @Test
+    public void does_not_change_source_event() {
+        LogEvent event = new LogEvent().setTemplate("cut \uD83D");
+        encoder.toBytesArray(event);
+        assertEquals("cut \uD83D", event.getTemplate());
     }
 
     private String encode(LogEvent event) {

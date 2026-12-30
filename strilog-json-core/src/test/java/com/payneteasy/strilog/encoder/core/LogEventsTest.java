@@ -28,6 +28,29 @@ public class LogEventsTest {
     }
 
     @Test
+    public void to_list_keeps_other_arguments_when_one_fails() {
+        Object broken = new Object() {
+            @Override
+            public String toString() {
+                throw new IllegalStateException("broken toString");
+            }
+        };
+        Object endless = new Object() {
+            @Override
+            public String toString() {
+                return "endless " + this;
+            }
+        };
+
+        assertEquals(
+                Arrays.asList("first"
+                        , "[FAILED toString(): java.lang.IllegalStateException]"
+                        , "[FAILED toString(): java.lang.StackOverflowError]"
+                        , "last")
+                , LogEvents.toList(new Object[]{"first", broken, endless, "last"}));
+    }
+
+    @Test
     public void to_mdc_returns_null_for_missing_values() {
         assertNull(LogEvents.toMdc(null));
         assertNull(LogEvents.toMdc(Collections.<String, String>emptyMap()));
